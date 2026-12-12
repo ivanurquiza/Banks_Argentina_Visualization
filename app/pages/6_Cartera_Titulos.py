@@ -29,7 +29,7 @@ from banks_arg_viz.kpis.securities import (
 )
 from banks_arg_viz.transforms import to_units
 from banks_arg_viz.theme import COLORS, fmt_money, fmt_pct
-from components import sidebar_global, formato_valor, inject_css, section_header, kpi_grid
+from components import sidebar_global, formato_valor, inject_css, section_header, chart_caption, kpi_grid
 
 inject_css()
 flt = sidebar_global()
@@ -137,35 +137,18 @@ color_emisor = {
     "Privado": COLORS["accent"],
 }
 
-col_l, col_r = st.columns([2, 1])
-with col_l:
-    fig = px.bar(
-        comp_grp.sort_values(["moneda", "saldo"]),
-        x="saldo", y="moneda", color="emisor_grupo", orientation="h",
-        color_discrete_map=color_emisor,
-        category_orders={"moneda": ["ARS", "USD país", "USD exterior"]},
-    )
-    fig.update_layout(
-        height=320, barmode="stack", yaxis_title=None, xaxis_title=None,
-        xaxis_tickformat="$,.2s",
-    )
-    fig.update_traces(hovertemplate="<b>%{y}</b> · %{fullData.name}<br>%{x:$,.2s}<extra></extra>")
-    st.plotly_chart(fig, use_container_width=True)
-
-with col_r:
-    treemap_df = comp.copy()
-    treemap_df["saldo_abs"] = treemap_df["saldo"].abs()
-    fig = px.treemap(
-        treemap_df,
-        path=["moneda", "emisor_grupo", "emisor"],
-        values="saldo_abs",
-        color="emisor_grupo",
-        color_discrete_map=color_emisor,
-    )
-    fig.update_traces(textposition="middle center",
-                      hovertemplate="<b>%{label}</b><br>%{value:$,.2s}<extra></extra>")
-    fig.update_layout(height=320, margin=dict(l=0, r=0, t=10, b=10))
-    st.plotly_chart(fig, use_container_width=True)
+fig = px.bar(
+    comp_grp.sort_values(["moneda", "saldo"]),
+    x="saldo", y="moneda", color="emisor_grupo", orientation="h",
+    color_discrete_map=color_emisor,
+    category_orders={"moneda": ["ARS", "USD país", "USD exterior"]},
+)
+fig.update_layout(
+    height=340, barmode="stack", yaxis_title=None, xaxis_title=None,
+    xaxis_tickformat="$,.2s",
+)
+fig.update_traces(hovertemplate="<b>%{y}</b> · %{fullData.name}<br>%{x:$,.2s}<extra></extra>")
+st.plotly_chart(fig, use_container_width=True)
 
 
 # ── Evolución temporal por emisor ────────────────────────────────────────
@@ -212,6 +195,7 @@ color_med = {"FVTPL": COLORS["negative"], "AC": COLORS["primary"], "FVOCI": COLO
 
 col_l, col_r = st.columns(2)
 with col_l:
+    chart_caption(f"Cartera al {ult // 100}-{ult % 100:02d}")
     med_ult = med[med["yyyymm"] == ult].copy()
     med_ult["share"] = med_ult["saldo"] / med_ult["saldo"].sum()
     fig = px.pie(
@@ -220,11 +204,11 @@ with col_l:
     )
     fig.update_traces(textposition="inside", textinfo="percent+label",
                       hovertemplate="<b>%{label}</b><br>%{value:$,.2s} (%{percent})<extra></extra>")
-    fig.update_layout(height=320, margin=dict(l=0, r=0, t=20, b=0),
-                       title=dict(text=f"Cartera al {ult}", font=dict(size=13)))
+    fig.update_layout(height=320, margin=dict(l=0, r=0, t=20, b=10))
     st.plotly_chart(fig, use_container_width=True)
 
 with col_r:
+    chart_caption("Evolución por medición")
     fig = go.Figure()
     for m in ["FVTPL", "AC", "FVOCI"]:
         sub = med[med["medicion"] == m]
@@ -235,7 +219,7 @@ with col_r:
         ))
     fig.update_layout(yaxis_tickformat="$,.2s", height=320, hovermode="x unified",
                        yaxis_title=None, xaxis_title=None,
-                       title=dict(text="Evolución por medición", font=dict(size=13)))
+                       margin=dict(l=10, r=10, t=20, b=55))
     st.plotly_chart(fig, use_container_width=True)
 
 st.markdown("---")
@@ -290,7 +274,7 @@ exp = exposicion_por_banco(ult, proforma=proforma).merge(ent, on="codigo_entidad
 exp_big = exp[exp["total_titulos"] > 1e11].copy()
 
 
-def _top_chart(df, value_col, title, color, n=15):
+def _top_chart(df, value_col, color, n=15):
     df_top = df.sort_values(value_col, ascending=False).head(n).copy()
     df_top = df_top.assign(yyyymm=ult)
     df_top = to_units(df_top, value_col=value_col, units=units)
@@ -300,9 +284,9 @@ def _top_chart(df, value_col, title, color, n=15):
         color_discrete_sequence=[color],
     )
     fig.update_layout(
-        title=title, xaxis_tickformat="$,.2s",
+        xaxis_tickformat="$,.2s",
         height=480, yaxis_title=None, xaxis_title=None,
-        margin=dict(l=0, r=0, t=40, b=10),
+        margin=dict(l=0, r=0, t=10, b=20),
     )
     fig.update_traces(hovertemplate="<b>%{y}</b><br>%{x:$,.2s}<extra></extra>")
     return fig
@@ -310,12 +294,12 @@ def _top_chart(df, value_col, title, color, n=15):
 
 col_l, col_r = st.columns(2)
 with col_l:
-    st.plotly_chart(_top_chart(exp_big, "sov", "Top tenedores Tesoro + LeFi", COLORS["primary"]),
-                     use_container_width=True)
+    chart_caption("Top tenedores Tesoro + LeFi")
+    st.plotly_chart(_top_chart(exp_big, "sov", COLORS["primary"]), use_container_width=True)
 with col_r:
     if exp_big["bcra"].sum() > 0:
-        st.plotly_chart(_top_chart(exp_big, "bcra", "Top tenedores BCRA paper", COLORS["accent_warm"]),
-                         use_container_width=True)
+        chart_caption("Top tenedores BCRA paper")
+        st.plotly_chart(_top_chart(exp_big, "bcra", COLORS["accent_warm"]), use_container_width=True)
     else:
         st.info("Stock de BCRA paper material concentrado en pocos bancos al último mes — sin gráfico relevante.")
 

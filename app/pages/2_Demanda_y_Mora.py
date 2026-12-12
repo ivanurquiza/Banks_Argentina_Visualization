@@ -31,7 +31,7 @@ from banks_arg_viz.kpis.mora import (
 )
 from banks_arg_viz.io import load_dim_entidades
 from banks_arg_viz.theme import COLORS, fmt_money, fmt_pct
-from components import sidebar_global, inject_css, section_header, kpi_grid
+from components import sidebar_global, inject_css, section_header, chart_caption, kpi_grid
 
 inject_css()
 flt = sidebar_global()
@@ -479,6 +479,7 @@ sector_colors = {
 col_l, col_r = st.columns([2, 3])
 
 with col_l:
+    chart_caption(f"Composición — {ult_q.strftime('%b %Y')}")
     fig = px.pie(
         agg_ult, values="stock", names="sector", hole=0.5,
         color="sector", color_discrete_map=sector_colors,
@@ -488,13 +489,13 @@ with col_l:
         hovertemplate="<b>%{label}</b><br>%{value:$,.2s}<br>(%{percent})<extra></extra>",
     )
     fig.update_layout(
-        height=380, margin=dict(l=10, r=10, t=40, b=10),
+        height=380, margin=dict(l=10, r=10, t=20, b=10),
         legend=dict(orientation="v", yanchor="middle", y=0.5, x=1.05, font=dict(size=10)),
-        title=dict(text=f"Composición — {ult_q.strftime('%b %Y')}", font=dict(size=13)),
     )
     st.plotly_chart(fig, use_container_width=True)
 
 with col_r:
+    chart_caption("Ranking por participación")
     fig = px.bar(
         agg_ult.sort_values("stock", ascending=True),
         x="share", y="sector", orientation="h",
@@ -503,8 +504,7 @@ with col_r:
     fig.update_layout(
         xaxis_tickformat=".0%", height=380,
         yaxis_title=None, xaxis_title="% del crédito total",
-        showlegend=False, margin=dict(l=0, r=0, t=40, b=10),
-        title=dict(text="Ranking por participación", font=dict(size=13)),
+        showlegend=False, margin=dict(l=0, r=0, t=10, b=55),
     )
     fig.update_traces(hovertemplate="<b>%{y}</b><br>%{x:.1%}<extra></extra>")
     st.plotly_chart(fig, use_container_width=True)
