@@ -29,7 +29,7 @@ from banks_arg_viz.kpis.reservas import (
 )
 from banks_arg_viz.transforms import to_units, to_usd_native
 from banks_arg_viz.theme import COLORS, fmt_money, fmt_pct
-from components import sidebar_global, formato_valor, inject_css, section_header, kpi_grid
+from components import sidebar_global, formato_valor, inject_css, section_header, chart_caption, kpi_grid
 
 inject_css()
 flt = sidebar_global()
@@ -152,6 +152,7 @@ for moneda_lbl, moneda_key, col in [("Pesos", "ars", col_a), ("Moneda extranjera
         continue
 
     with col:
+        chart_caption(moneda_lbl)
         fig = px.pie(
             comp_ult, values="abs", names="componente",
             color="componente", color_discrete_map=color_comp, hole=0.5,
@@ -161,8 +162,7 @@ for moneda_lbl, moneda_key, col in [("Pesos", "ars", col_a), ("Moneda extranjera
             hovertemplate="<b>%{label}</b><br>%{value:$,.2s}<br>(%{percent})<extra></extra>",
         )
         fig.update_layout(
-            title=dict(text=moneda_lbl, font=dict(size=14)),
-            height=380, margin=dict(l=20, r=20, t=40, b=10),
+            height=380, margin=dict(l=20, r=20, t=20, b=10),
             showlegend=False,
         )
         st.plotly_chart(fig, use_container_width=True)
@@ -221,16 +221,16 @@ ti_me_b = ti_me_b[ti_me_b["depositos"] > DEP_MIN].copy()
 
 col_a, col_m = st.columns(2)
 with col_a:
+    chart_caption("Pesos — top 20 por tasa de integración")
     df = ti_ars_b.sort_values("tasa", ascending=False).head(20).sort_values("tasa", ascending=True)
     fig = px.bar(
         df, x="tasa", y="nombre", orientation="h",
         color="tasa", color_continuous_scale="Blues",
     )
     fig.update_layout(
-        title=dict(text="Pesos — top 20 por tasa de integración", font=dict(size=13)),
         xaxis_tickformat=".0%", coloraxis_showscale=False,
         height=560, yaxis_title=None, xaxis_title="Encaje / Depósitos",
-        margin=dict(l=0, r=0, t=40, b=20),
+        margin=dict(l=0, r=0, t=10, b=55),
     )
     fig.add_vline(x=t_ars, line_width=1, line_dash="dash", line_color=COLORS["neutral_mid"],
                   annotation_text="Sistema", annotation_position="top")
@@ -238,16 +238,16 @@ with col_a:
     st.plotly_chart(fig, use_container_width=True)
 
 with col_m:
+    chart_caption("Moneda extranjera — top 20 por tasa de integración")
     df = ti_me_b.sort_values("tasa", ascending=False).head(20).sort_values("tasa", ascending=True)
     fig = px.bar(
         df, x="tasa", y="nombre", orientation="h",
         color="tasa", color_continuous_scale="Oranges",
     )
     fig.update_layout(
-        title=dict(text="Moneda extranjera — top 20 por tasa de integración", font=dict(size=13)),
         xaxis_tickformat=".0%", coloraxis_showscale=False,
         height=560, yaxis_title=None, xaxis_title="Encaje / Depósitos",
-        margin=dict(l=0, r=0, t=40, b=20),
+        margin=dict(l=0, r=0, t=10, b=55),
     )
     fig.add_vline(x=t_me, line_width=1, line_dash="dash", line_color=COLORS["neutral_mid"],
                   annotation_text="Sistema", annotation_position="top")

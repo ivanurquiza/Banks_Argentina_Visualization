@@ -26,7 +26,7 @@ from banks_arg_viz.io import (
 from banks_arg_viz.kpis.securities import stock_titulos_entidad, exposicion_por_banco
 from banks_arg_viz.transforms import to_units
 from banks_arg_viz.theme import COLORS, fmt_money, fmt_pct
-from components import sidebar_global, formato_valor, inject_css, section_header, kpi_grid
+from components import sidebar_global, formato_valor, inject_css, section_header, chart_caption, kpi_grid
 
 inject_css()
 flt = sidebar_global()
@@ -199,7 +199,7 @@ with tab_balance:
         .set_index("chapter")["denominacion"].to_dict()
     )
 
-    def _chapter_pie(prefixes, title, palette):
+    def _chapter_pie(prefixes, palette):
         df = bal_b_ult[bal_b_ult["chapter"].str.startswith(prefixes)].copy()
         df = df.groupby("chapter", as_index=False)["saldo"].sum()
         df["denominacion"] = df["chapter"].map(chapter_names).fillna(df["chapter"]).str.strip().str.title()
@@ -211,22 +211,23 @@ with tab_balance:
             color_discrete_sequence=palette,
         )
         fig.update_traces(textposition="outside", textinfo="percent+label", textfont_size=10)
-        fig.update_layout(showlegend=False, height=360, margin=dict(l=10, r=10, t=50, b=10),
-                          title=dict(text=title, font=dict(size=13)))
+        fig.update_layout(showlegend=False, height=360, margin=dict(l=10, r=10, t=20, b=10))
         return fig
 
     col_a, col_p = st.columns(2)
-    fig_a = _chapter_pie(("1", "2"), "Activo",
+    fig_a = _chapter_pie(("1", "2"),
                          [COLORS["primary"], COLORS["secondary"], COLORS["tertiary"],
                           COLORS["accent"], COLORS["accent_warm"], COLORS["positive"]])
-    fig_p = _chapter_pie(("3",), "Pasivo",
+    fig_p = _chapter_pie(("3",),
                          [COLORS["accent_warm"], COLORS["accent"], COLORS["primary"],
                           COLORS["secondary"], COLORS["negative"]])
     if fig_a is not None:
         with col_a:
+            chart_caption("Activo")
             st.plotly_chart(fig_a, use_container_width=True)
     if fig_p is not None:
         with col_p:
+            chart_caption("Pasivo")
             st.plotly_chart(fig_p, use_container_width=True)
 
 
@@ -331,7 +332,8 @@ with tab_titulos:
             ))
         fig.update_layout(yaxis_tickformat="$,.2s", height=320, hovermode="x unified",
                            yaxis_title=f"Stock ({formato_valor(units)})", xaxis_title=None,
-                           title=dict(text="Evolución por emisor", font=dict(size=13)))
+                           margin=dict(l=10, r=10, t=20, b=55))
+        chart_caption("Evolución por emisor")
         st.plotly_chart(fig, use_container_width=True)
 
 
@@ -373,7 +375,8 @@ with tab_indicadores:
                 hovertemplate=f"<b>{s}</b><br>%{{x|%b %Y}}<br>%{{y:.2f}}<extra></extra>",
             ))
         fig.update_layout(height=380, hovermode="x unified", yaxis_title=None, xaxis_title=None,
-                          title=dict(text=sel, font=dict(size=13)))
+                          margin=dict(l=10, r=10, t=20, b=55))
+        chart_caption(sel)
         st.plotly_chart(fig, use_container_width=True)
 
         with st.expander("Tabla histórica"):
@@ -401,7 +404,8 @@ with tab_estructura:
             hovertemplate=f"<b>%{{x|%b %Y}}</b><br>%{{y:,.0f}}<extra></extra>",
         ))
         fig.update_layout(height=320, yaxis_title=None, xaxis_title=None, showlegend=False,
-                          title=dict(text=sel, font=dict(size=13)))
+                          margin=dict(l=10, r=10, t=20, b=55))
+        chart_caption(sel)
         st.plotly_chart(fig, use_container_width=True)
 
 
@@ -419,28 +423,28 @@ with tab_geo:
         sub_conv = to_units(sub_conv, value_col="depositos", units=units)
         col1, col2 = st.columns(2)
         with col1:
+            chart_caption(f"Préstamos por provincia ({ult_q})")
             fig = px.bar(
                 sub_conv.sort_values("prestamos", ascending=True),
                 x="prestamos", y="provincia", orientation="h",
                 color_discrete_sequence=[COLORS["secondary"]],
             )
             fig.update_layout(
-                title=dict(text=f"Préstamos por provincia ({ult_q})", font=dict(size=13)),
                 xaxis_tickformat="$,.2s", height=560, yaxis_title=None, xaxis_title=None,
-                margin=dict(l=0, r=0, t=40, b=10),
+                margin=dict(l=0, r=0, t=10, b=20),
             )
             fig.update_traces(hovertemplate="<b>%{y}</b><br>%{x:$,.2s}<extra></extra>")
             st.plotly_chart(fig, use_container_width=True)
         with col2:
+            chart_caption(f"Depósitos por provincia ({ult_q})")
             fig = px.bar(
                 sub_conv.sort_values("depositos", ascending=True),
                 x="depositos", y="provincia", orientation="h",
                 color_discrete_sequence=[COLORS["primary"]],
             )
             fig.update_layout(
-                title=dict(text=f"Depósitos por provincia ({ult_q})", font=dict(size=13)),
                 xaxis_tickformat="$,.2s", height=560, yaxis_title=None, xaxis_title=None,
-                margin=dict(l=0, r=0, t=40, b=10),
+                margin=dict(l=0, r=0, t=10, b=20),
             )
             fig.update_traces(hovertemplate="<b>%{y}</b><br>%{x:$,.2s}<extra></extra>")
             st.plotly_chart(fig, use_container_width=True)

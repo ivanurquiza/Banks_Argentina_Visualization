@@ -75,6 +75,18 @@ h3 {
     line-height: 1.5;
 }
 
+/* Subtítulo pequeño que va arriba de un chart individual.
+   Reemplaza al `title=dict(text=...)` interno de plotly: no se pisa con la
+   imagen y queda alineado con el resto del UI. */
+.chart-caption {
+    color: var(--color-primary);
+    font-size: 0.82rem;
+    font-weight: 600;
+    margin: 0.6rem 0 -0.4rem 0;
+    line-height: 1.3;
+    letter-spacing: -0.005em;
+}
+
 hr {
     border: none;
     border-top: 1px solid var(--color-grid);
@@ -341,3 +353,12 @@ def section_header(title: str, note: str | None = None) -> None:
     st.markdown(f"## {title}")
     if note:
         st.markdown(f"<p class='section-note'>{note}</p>", unsafe_allow_html=True)
+
+
+def chart_caption(text: str) -> None:
+    """Subtítulo para un chart individual.
+
+    Reemplaza al `title=dict(text=...)` interno de plotly que se pisaba con la
+    imagen del gráfico. Se renderiza ANTES del `st.plotly_chart` correspondiente.
+    """
+    st.markdown(f"<p class='chart-caption'>{text}</p>", unsafe_allow_html=True)

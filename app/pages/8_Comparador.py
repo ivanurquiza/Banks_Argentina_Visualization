@@ -22,7 +22,7 @@ from banks_arg_viz.io import (
 )
 from banks_arg_viz.transforms import to_units
 from banks_arg_viz.theme import COLORS, fmt_money, fmt_pct
-from components import sidebar_global, formato_valor, inject_css, section_header
+from components import sidebar_global, formato_valor, inject_css, section_header, chart_caption
 
 inject_css()
 flt = sidebar_global()
@@ -160,5 +160,6 @@ if not ind_sel.empty:
     fig.update_traces(line=dict(width=2.2),
                        hovertemplate="<b>%{fullData.name}</b><br>%{x|%b %Y}<br>%{y:.2f}<extra></extra>")
     fig.update_layout(height=400, hovermode="x unified", yaxis_title=None, xaxis_title=None,
-                       title=dict(text=sel, font=dict(size=14)))
+                       margin=dict(l=10, r=10, t=20, b=55))
+    chart_caption(sel)
     st.plotly_chart(fig, use_container_width=True)

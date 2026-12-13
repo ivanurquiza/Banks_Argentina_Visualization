@@ -34,7 +34,7 @@ from banks_arg_viz.kpis.credito import (
 )
 from banks_arg_viz.transforms import to_units
 from banks_arg_viz.theme import COLORS, fmt_money, fmt_pct
-from components import sidebar_global, formato_valor, inject_css, section_header, kpi_grid
+from components import sidebar_global, formato_valor, inject_css, section_header, chart_caption, kpi_grid
 
 inject_css()
 flt = sidebar_global()
@@ -168,6 +168,7 @@ color_grupo = {"Hogares": COLORS["primary"], "Empresas": COLORS["accent_warm"]}
 col_l, col_r = st.columns([3, 2])
 
 with col_l:
+    chart_caption("Evolución por grupo")
     fig = go.Figure()
     for grp in ["Hogares", "Empresas"]:
         sub = agg_he[agg_he["grupo"] == grp]
@@ -179,11 +180,12 @@ with col_l:
     fig.update_layout(
         yaxis_tickformat="$,.2s", height=360, hovermode="x unified",
         yaxis_title=f"Stock ({formato_valor(units)})", xaxis_title=None,
-        title=dict(text="Evolución por grupo", font=dict(size=13)),
+        margin=dict(l=10, r=10, t=20, b=55),
     )
     st.plotly_chart(fig, use_container_width=True)
 
 with col_r:
+    chart_caption(f"Cartera al {ult // 100}-{ult % 100:02d}")
     he_ult = agg_he[agg_he["yyyymm"] == ult].copy()
     fig = px.pie(
         he_ult, values="saldo", names="grupo", hole=0.55,
@@ -194,8 +196,7 @@ with col_r:
         hovertemplate="<b>%{label}</b><br>%{value:$,.2s} (%{percent})<extra></extra>",
     )
     fig.update_layout(
-        height=360, margin=dict(l=20, r=20, t=40, b=10), showlegend=False,
-        title=dict(text=f"Cartera al {ult}", font=dict(size=13)),
+        height=360, margin=dict(l=20, r=20, t=20, b=10), showlegend=False,
     )
     st.plotly_chart(fig, use_container_width=True)
 
@@ -220,6 +221,7 @@ comp_real_units = to_units(comp_real, value_col="saldo", units=units)
 col_l, col_r = st.columns([3, 2])
 
 with col_l:
+    chart_caption("Evolución por destino")
     fig = go.Figure()
     for cat in ["Consumo", "Comercial / Empresas", "Vivienda", "Automotor / Prendario"]:
         sub = comp_real_units[comp_real_units["categoria"] == cat]
@@ -232,11 +234,12 @@ with col_l:
     fig.update_layout(
         yaxis_tickformat="$,.2s", height=360, hovermode="x unified",
         yaxis_title=f"Stock ({formato_valor(units)})", xaxis_title=None,
-        title=dict(text="Evolución por destino", font=dict(size=13)),
+        margin=dict(l=10, r=10, t=20, b=55),
     )
     st.plotly_chart(fig, use_container_width=True)
 
 with col_r:
+    chart_caption(f"Cartera al {ult // 100}-{ult % 100:02d}")
     comp_ult = comp_real_units[comp_real_units["yyyymm"] == ult].copy()
     fig = px.pie(
         comp_ult, values="saldo", names="categoria", hole=0.5,
@@ -247,8 +250,7 @@ with col_r:
         hovertemplate="<b>%{label}</b><br>%{value:$,.2s}<br>(%{percent})<extra></extra>",
     )
     fig.update_layout(
-        height=360, margin=dict(l=20, r=20, t=40, b=10), showlegend=False,
-        title=dict(text=f"Cartera al {ult}", font=dict(size=13)),
+        height=360, margin=dict(l=20, r=20, t=20, b=10), showlegend=False,
     )
     st.plotly_chart(fig, use_container_width=True)
 
@@ -339,6 +341,7 @@ det_uva_units = to_units(det_uva, value_col="saldo", units=units)
 col_l, col_r = st.columns([3, 2])
 
 with col_l:
+    chart_caption("Composición del crédito UVA")
     fig = go.Figure()
     color_uva = [COLORS["primary"], COLORS["secondary"], COLORS["tertiary"],
                  COLORS["accent"], COLORS["accent_warm"], COLORS["positive"], COLORS["neutral_mid"]]
@@ -357,11 +360,12 @@ with col_l:
     fig.update_layout(
         yaxis_tickformat="$,.2s", height=380, hovermode="x unified",
         yaxis_title=f"Stock ({formato_valor(units)})", xaxis_title=None,
-        title=dict(text="Composición del crédito UVA", font=dict(size=13)),
+        margin=dict(l=10, r=10, t=20, b=55),
     )
     st.plotly_chart(fig, use_container_width=True)
 
 with col_r:
+    chart_caption(f"Cartera UVA al {ult // 100}-{ult % 100:02d}")
     uva_ult_pie = det_uva_units[det_uva_units["yyyymm"] == ult].copy()
     uva_ult_pie = uva_ult_pie[uva_ult_pie["saldo"] > 0]
     fig = px.pie(
@@ -373,9 +377,8 @@ with col_r:
         hovertemplate="<b>%{label}</b><br>%{value:$,.2s}<br>(%{percent})<extra></extra>",
     )
     fig.update_layout(
-        height=380, margin=dict(l=10, r=10, t=40, b=10), showlegend=True,
+        height=380, margin=dict(l=10, r=10, t=20, b=10), showlegend=True,
         legend=dict(font=dict(size=10)),
-        title=dict(text=f"Cartera UVA al {ult}", font=dict(size=13)),
     )
     st.plotly_chart(fig, use_container_width=True)
 
@@ -427,9 +430,11 @@ for col, (uva_df, nom_df, titulo) in zip(
     fig.update_layout(
         yaxis_tickformat="$,.2s", height=320, hovermode="x unified",
         yaxis_title=None, xaxis_title=None,
-        title=dict(text=f"{titulo}: UVA vs nominal", font=dict(size=13)),
+        margin=dict(l=10, r=10, t=20, b=55),
     )
-    col.plotly_chart(fig, use_container_width=True)
+    with col:
+        chart_caption(f"{titulo}: UVA vs nominal")
+        st.plotly_chart(fig, use_container_width=True)
 
 
 st.markdown("---")
@@ -474,6 +479,7 @@ section_header(
 col_l, col_m, col_r = st.columns(3)
 
 with col_l:
+    chart_caption("Loan-to-Deposit pesos")
     fig = go.Figure(go.Scatter(
         x=ld["fecha"], y=ld["ratio"],
         line=dict(color=COLORS["primary"], width=2.4),
@@ -482,12 +488,13 @@ with col_l:
     ))
     fig.update_layout(
         yaxis_tickformat=".0%", height=300, showlegend=False,
-        title=dict(text="Loan-to-Deposit pesos", font=dict(size=13)),
         yaxis_title=None, xaxis_title=None,
+        margin=dict(l=10, r=10, t=20, b=55),
     )
     st.plotly_chart(fig, use_container_width=True)
 
 with col_m:
+    chart_caption("Share UVA / Sector Privado")
     fig = go.Figure(go.Scatter(
         x=uva["fecha"], y=uva["share"],
         line=dict(color=COLORS["accent_warm"], width=2.4),
@@ -496,12 +503,13 @@ with col_m:
     ))
     fig.update_layout(
         yaxis_tickformat=".0%", height=300, showlegend=False,
-        title=dict(text="Share UVA / Sector Privado", font=dict(size=13)),
         yaxis_title=None, xaxis_title=None,
+        margin=dict(l=10, r=10, t=20, b=55),
     )
     st.plotly_chart(fig, use_container_width=True)
 
 with col_r:
+    chart_caption("Cobertura previsiones / S. Privado")
     fig = go.Figure(go.Scatter(
         x=cobertura["fecha"], y=cobertura["cobertura"],
         line=dict(color=COLORS["positive"], width=2.4),
@@ -510,8 +518,8 @@ with col_r:
     ))
     fig.update_layout(
         yaxis_tickformat=".0%", height=300, showlegend=False,
-        title=dict(text="Cobertura previsiones / S. Privado", font=dict(size=13)),
         yaxis_title=None, xaxis_title=None,
+        margin=dict(l=10, r=10, t=20, b=55),
     )
     st.plotly_chart(fig, use_container_width=True)
 

@@ -23,7 +23,7 @@ from banks_arg_viz.io import (
 from banks_arg_viz.geo import geojson_argentina, normalize_provincia, add_iso
 from banks_arg_viz.transforms import to_units
 from banks_arg_viz.theme import COLORS, fmt_money, fmt_pct
-from components import sidebar_global, formato_valor, inject_css, section_header
+from components import sidebar_global, formato_valor, inject_css, section_header, chart_caption
 
 inject_css()
 flt = sidebar_global()
@@ -212,9 +212,10 @@ with tab_ld:
         fig.update_traces(hovertemplate="<b>%{customdata[0]}</b><br>L/D: %{z:.2f}<extra></extra>",
                           marker_line=dict(color="#FFFFFF", width=0.8))
         fig.update_layout(
-            title="L/D por provincia", height=620, margin=dict(l=0, r=0, t=40, b=0),
+            height=620, margin=dict(l=0, r=0, t=10, b=0),
             coloraxis_colorbar=dict(thickness=12, len=0.6, tickfont=dict(size=10), tickformat=".2f"),
         )
+        chart_caption("L/D por provincia")
         st.plotly_chart(fig, use_container_width=True)
 
 
